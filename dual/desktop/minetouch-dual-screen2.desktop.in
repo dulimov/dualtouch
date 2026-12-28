@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=minetouch dual — Экран 2
+Comment=Player2 на нижнем экране, fullscreen, отдельный профиль; звук только в правый канал
+Exec=@INSTALL_DIR@/mcdual-manager.sh start 2
+TryExec=@INSTALL_DIR@/mcdual-manager.sh
+Icon=applications-games
+Terminal=false
+Categories=Game;
+StartupNotify=true
