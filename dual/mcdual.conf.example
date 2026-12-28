@@ -1,0 +1,50 @@
+# Общая конфигурация minetouch-dual (BC-250).
+# Все значения можно переопределить переменными окружения — файл не «глобальный конфиг ГНУ».
+#
+# Два каталога приложения:
+#   minetouch       — основное приложение и ЕДИНСТВЕННЫЙ канонический профиль
+#   minetouch-dual  — параллельный режим (Player1 делит профиль через symlink)
+: "${DUAL_MINETOUCH_HOME:=${HOME}/Applications/minetouch}"
+: "${DUAL_BASE:=${HOME}/Applications/minetouch-dual}"
+
+# Канонический профиль основного приложения (локальные данные игры). Player1 ходит
+# сюда через symlink, Player2 — в собственный каталог.
+: "${DUAL_PLAYER1_PROFILE:=$DUAL_MINETOUCH_HOME/xdg-share/mcpelauncher}"
+
+# Исходный проверенный клиент (НЕ изменяется, используется как есть по умолчанию).
+: "${DUAL_CLIENT_ORIG:=$DUAL_MINETOUCH_HOME/build-clang/mcpelauncher-client/mcpelauncher-client}"
+# Отдельный бинарник с поддержкой выбора дисплея (собирается build-dual-client.sh).
+: "${DUAL_CLIENT_DUAL:=$DUAL_BASE/build/mcpelauncher-client/mcpelauncher-client}"
+
+# Если DUAL_CLIENT задан явно — используется он; иначе предпочитается dual-бинарник.
+if [ -z "${DUAL_CLIENT:-}" ]; then
+    if [ -x "$DUAL_CLIENT_DUAL" ]; then DUAL_CLIENT="$DUAL_CLIENT_DUAL"; else DUAL_CLIENT="$DUAL_CLIENT_ORIG"; fi
+fi
+
+# Игровые ресурсы только для чтения — общие, без копирования.
+: "${DUAL_GAME:=$DUAL_MINETOUCH_HOME/game}"
+
+# Физический HDMI-стереовыход; если пусто — ищется автоматически (hdmi-stereo).
+: "${DUAL_MASTER_SINK:=}"
+
+# Размер окна в ОКОННОМ режиме считается из логических границ монитора:
+# доля DUAL_WINDOWED_RATIO от них (0.9166 превращает 1920x1200 в 1760x1100).
+# Явные DUAL_WINDOW_W/DUAL_WINDOW_H переопределяют.
+: "${DUAL_WINDOW_W:=}"
+: "${DUAL_WINDOW_H:=}"
+: "${DUAL_WINDOWED_RATIO:=0.9166}"
+
+# Политика стартового режима. 1 = fullscreen на своём мониторе (по умолчанию,
+# требование пользователя), 0 = оконный режим, пусто = как записано в профиле.
+# Лаунчер НЕ переписывает mcpelauncher-client-settings.txt: режим передаётся
+# dual-клиенту через MCBE_DUAL_START_FULLSCREEN и применяется в памяти.
+: "${DUAL_FULLSCREEN:=1}"
+: "${DUAL_ALLOW_FULLSCREEN:=1}"  # F11-вход разрешён; выход разрешён всегда
+
+# Таймауты lifecycle-менеджера, секунды.
+: "${DUAL_READY_TIMEOUT:=150}"   # ожидание подтверждения дисплея/окна
+: "${DUAL_STOP_TIMEOUT:=20}"     # SIGTERM -> ожидание -> SIGKILL
+: "${DUAL_PROFILE_WAIT:=20}"     # ожидание освобождения канонического профиля
+
+# Диагностика/тесты: не трогать PipeWire. Штатный запуск всегда создаёт sink.
+: "${DUAL_SKIP_AUDIO:=0}"
